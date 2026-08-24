@@ -1,0 +1,113 @@
+{% extends "pos_base.html" %}
+{% load humanize %}
+{% block title %}Till{% endblock %}
+{% block content %}
+
+<div class="grid gap-6 lg:grid-cols-[1fr_360px]">
+
+  <!-- Product grid -->
+  <div>
+    <form method="get" class="mb-4">
+      <input type="text" name="q" value="{{ query }}" placeholder="🔍 Search products to sell…"
+             class="field-input py-3.5 text-base">
+    </form>
+
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+      {% for p in products %}
+      <form method="post" action="{% url 'sales:cart_add' p.pk %}">
+        {% csrf_token %}
+        <button type="submit"
+          class="card relative flex w-full flex-col gap-2 p-3 text-left transition hover:border-ledger/50 hover:shadow-lg active:scale-[0.97]">
+          {% if p.cart_qty %}
+          <span class="absolute right-2 top-2 z-10 grid h-6 min-w-6 place-items-center rounded-full bg-ledger px-1.5 text-xs font-bold text-paper shadow">{{ p.cart_qty }}</span>
+          {% endif %}
+          <div class="aspect-square w-full overflow-hidden rounded-lg bg-ledger/5">
+            {% if p.image %}
+              <img src="{{ p.image.url }}" alt="{{ p.name }}" class="h-full w-full object-cover">
+            {% else %}
+              <div class="flex h-full items-center justify-center text-3xl text-ledger/30">📦</div>
+            {% endif %}
+          </div>
+          <p class="text-sm font-semibold leading-snug text-ink">{{ p.name }}</p>
+          <div>
+            <p class="figure text-lg font-bold text-ledger">₦{{ p.selling_price|floatformat:2|intcomma }}</p>
+            <p class="figure text-xs text-ink-soft">{{ p.quantity_remaining|intcomma }} left</p>
+          </div>
+        </button>
+      </form>
+      {% empty %}
+      <div class="card col-span-full text-center text-ink-soft">
+        {% if query %}No products match "{{ query }}".{% else %}No products in stock yet — ask your manager to add some.{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Cart: the running sale, always visible -->
+  <div>
+    <div class="card sticky top-5 flex flex-col gap-4 !p-0 overflow-hidden">
+      <div class="flex items-center justify-between bg-ledger px-5 py-4 text-paper">
+        <h2 class="font-display text-lg font-semibold">Current sale</h2>
+        {% if lines %}
+        <form method="post" action="{% url 'sales:cart_clear' %}">
+          {% csrf_token %}
+          <button type="submit" class="text-xs font-medium text-paper/70 hover:text-paper">Clear all</button>
+        </form>
+        {% endif %}
+      </div>
+
+      <div class="px-5 pb-5">
+        {% if lines %}
+        <ul class="max-h-72 space-y-3 overflow-y-auto pr-1">
+          {% for line in lines %}
+          <li class="flex items-center gap-3">
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-medium leading-snug">{{ line.product.name }}</p>
+              <p class="text-xs text-ink-soft">₦{{ line.product.selling_price|floatformat:2|intcomma }} each</p>
+            </div>
+            <div class="flex shrink-0 items-center gap-1">
+              <form method="post" action="{% url 'sales:cart_remove' line.product.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="grid h-7 w-7 place-items-center rounded-full border border-ink/20 text-ink-soft hover:border-alert hover:text-alert" aria-label="Remove one {{ line.product.name }}">−</button>
+              </form>
+              <span class="figure w-5 text-center text-sm font-semibold">{{ line.quantity }}</span>
+              <form method="post" action="{% url 'sales:cart_add' line.product.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="grid h-7 w-7 place-items-center rounded-full border border-ink/20 text-ink-soft hover:border-ledger hover:text-ledger" aria-label="Add one more {{ line.product.name }}">+</button>
+              </form>
+            </div>
+            <span class="figure w-20 shrink-0 text-right text-sm font-semibold">₦{{ line.subtotal|floatformat:2|intcomma }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+
+        <div class="mt-4 border-t border-ink/10 pt-4">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-semibold">Total</span>
+            <span class="figure text-2xl font-bold text-ledger">₦{{ total|floatformat:2|intcomma }}</span>
+          </div>
+        </div>
+
+        <form method="post" action="{% url 'sales:checkout' %}" class="mt-4 space-y-3">
+          {% csrf_token %}
+          <div>
+            <label class="field-label" for="customer_name">Customer name (optional)</label>
+            <input type="text" name="customer_name" id="customer_name" class="field-input" placeholder="Walk-in customer">
+          </div>
+          <div>
+            <label class="field-label" for="amount_paid">Amount paid (₦)</label>
+            <input type="number" step="0.01" name="amount_paid" id="amount_paid" class="field-input" placeholder="{{ total|floatformat:2|intcomma }}">
+          </div>
+          <button type="submit" class="btn-primary w-full py-4 text-base">
+            Complete sale &amp; print receipt
+          </button>
+        </form>
+        {% else %}
+        <p class="py-6 text-center text-sm text-ink-soft">Tap a product to add it to the sale.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

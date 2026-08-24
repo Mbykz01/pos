@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Daily profit report{% endblock %}
+{% block page_title %}Daily profit report{% endblock %}
+{% block content %}
+
+<div class="mb-5 grid gap-4 sm:grid-cols-2">
+  <div class="stat-card">
+    <p class="text-sm text-ink-soft">All-time sales</p>
+    <p class="figure text-2xl font-semibold text-ink">₦{{ grand_total_amount|floatformat:2|intcomma }}</p>
+  </div>
+  <div class="stat-card border-l-4 border-naira">
+    <p class="text-sm text-ink-soft">All-time profit</p>
+    <p class="figure text-2xl font-semibold text-naira-dark">₦{{ grand_total_profit|floatformat:2|intcomma }}</p>
+  </div>
+</div>
+
+<div class="card overflow-x-auto p-0">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-ledger/5 text-ink-soft">
+      <tr>
+        <th class="px-5 py-3 font-medium">Date</th>
+        <th class="px-5 py-3 font-medium">Items sold</th>
+        <th class="px-5 py-3 font-medium">Total sales (₦)</th>
+        <th class="px-5 py-3 font-medium">Profit (₦)</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-ink/10">
+      {% for row in daily %}
+      <tr>
+        <td class="px-5 py-3 font-medium">{{ row.day|date:"D, d M Y" }}</td>
+        <td class="figure px-5 py-3">{{ row.items_sold|intcomma }}</td>
+        <td class="figure px-5 py-3">{{ row.amount|floatformat:2|intcomma }}</td>
+        <td class="figure px-5 py-3 font-semibold text-naira-dark">{{ row.profit|floatformat:2|intcomma }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="px-5 py-6 text-center text-ink-soft">No sales recorded yet. Once you start selling, every day shows up here.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

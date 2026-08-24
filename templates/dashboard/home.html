@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Today's overview{% endblock %}
+{% block content %}
+
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="stat-card">
+    <p class="text-sm text-ink-soft">Sales today</p>
+    <p class="figure text-2xl font-semibold text-ink">₦{{ today_amount|floatformat:2|intcomma }}</p>
+    <p class="text-xs text-ink-soft">{{ today_items_sold|intcomma }} item(s) sold</p>
+  </div>
+  <div class="stat-card border-l-4 border-naira">
+    <p class="text-sm text-ink-soft">Profit today</p>
+    <p class="figure text-2xl font-semibold text-naira-dark">₦{{ today_profit|floatformat:2|intcomma }}</p>
+    <p class="text-xs text-ink-soft">Grows as the day's sales come in</p>
+  </div>
+  <div class="stat-card">
+    <p class="text-sm text-ink-soft">Products tracked</p>
+    <p class="figure text-2xl font-semibold text-ink">{{ product_count }}</p>
+    <a href="{% url 'inventory:product_list' %}" class="text-xs text-ledger hover:underline">View catalogue →</a>
+  </div>
+  <div class="stat-card {% if low_stock %}border-l-4 border-alert{% endif %}">
+    <p class="text-sm text-ink-soft">Low / out of stock</p>
+    <p class="figure text-2xl font-semibold {% if low_stock %}text-alert{% else %}text-ink{% endif %}">{{ low_stock|length }}</p>
+    <p class="text-xs text-ink-soft">{{ out_of_stock_count }} fully out of stock</p>
+  </div>
+</div>
+
+<div class="mt-6 flex flex-wrap gap-3">
+  <a href="{% url 'sales:till' %}" class="btn-primary">🧾 Start a new sale</a>
+  <a href="{% url 'inventory:product_add' %}" class="btn-secondary">+ Add a product</a>
+  <a href="{% url 'dashboard:reports' %}" class="btn-secondary">📈 See daily profit history</a>
+</div>
+
+<div class="mt-8 grid gap-6 lg:grid-cols-2">
+
+  <div class="card">
+    <h2 class="mb-4 font-display text-lg font-semibold">This week's sales</h2>
+    {% if weekly_max > 0 %}
+    <svg viewBox="0 0 280 150" class="w-full" style="max-height: 170px;">
+      <line x1="0" y1="130" x2="280" y2="130" stroke="currentColor" class="text-ink/15" stroke-width="1" />
+      {% for row in weekly_trend %}
+      <rect x="{{ row.x }}" y="{{ row.bar_y }}" width="{{ row.bar_width }}" height="{{ row.bar_height }}"
+            rx="3" class="{% if row.date == today %}fill-naira{% else %}fill-ledger/70{% endif %}" />
+      <text x="{{ row.label_x }}" y="144" text-anchor="middle" class="fill-ink-soft" style="font-size: 10px;">{{ row.label }}</text>
+      {% endfor %}
+    </svg>
+    {% else %}
+    <p class="text-sm text-ink-soft">No sales yet this week — once you start selling, this fills in day by day.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2 class="mb-4 font-display text-lg font-semibold">Top products (all-time)</h2>
+    {% if pie_slices %}
+    <div class="flex flex-col items-center gap-4 sm:flex-row">
+      <svg viewBox="0 0 140 140" class="h-32 w-32 shrink-0">
+        {% for slice in pie_slices %}
+          {% if slice.is_full_circle %}
+          <circle cx="{{ slice.cx }}" cy="{{ slice.cy }}" r="{{ slice.r }}" fill="{{ slice.color }}" />
+          {% else %}
+          <path d="{{ slice.path }}" fill="{{ slice.color }}" />
+          {% endif %}
+        {% endfor %}
+      </svg>
+      <ul class="w-full flex-1 space-y-1.5 text-sm">
+        {% for slice in pie_slices %}
+        <li class="flex items-center justify-between gap-3">
+          <span class="flex items-center gap-2 truncate">
+            <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: {{ slice.color }};"></span>
+            <span class="truncate">{{ slice.name }}</span>
+          </span>
+          <span class="figure shrink-0 text-ink-soft">{{ slice.pct|floatformat:0 }}%</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% else %}
+    <p class="text-sm text-ink-soft">No sales yet — once you start selling, this fills in automatically.</p>
+    {% endif %}
+  </div>
+
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+
+  <div class="card">
+    <h2 class="mb-4 font-display text-lg font-semibold">Recent sales today</h2>
+    {% if recent_sales %}
+    <ul class="divide-y divide-ink/10">
+      {% for sale in recent_sales %}
+      <li class="flex items-center justify-between py-2.5 text-sm">
+        <div>
+          <a href="{% url 'sales:receipt' sale.pk %}" class="font-medium text-ledger hover:underline">{{ sale.receipt_no }}</a>
+          <p class="text-xs text-ink-soft">{{ sale.created_at|time:"H:i" }} · {{ sale.cashier.username|default:"—" }} · {{ sale.total_items|intcomma }} item(s)</p>
+        </div>
+        <span class="figure font-semibold">₦{{ sale.total_amount|floatformat:2|intcomma }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-sm text-ink-soft">No sales yet today. Open the till to record your first sale.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2 class="mb-4 font-display text-lg font-semibold">Needs restocking</h2>
+    {% if low_stock %}
+    <ul class="divide-y divide-ink/10">
+      {% for p in low_stock %}
+      <li class="flex items-center justify-between py-2.5 text-sm">
+        <a href="{% url 'inventory:product_detail' p.pk %}" class="font-medium text-ink hover:text-ledger">{{ p.name }}</a>
+        <span class="figure {% if p.quantity_remaining <= 0 %}text-alert{% else %}text-naira-dark{% endif %} font-semibold">
+          {{ p.quantity_remaining|intcomma }} left
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-sm text-ink-soft">Everything is well stocked. 🎉</p>
+    {% endif %}
+  </div>
+
+</div>
+
+<div class="mt-6 card">
+  <div class="mb-4 flex items-center justify-between">
+    <h2 class="font-display text-lg font-semibold">Today's sales by staff</h2>
+    <a href="{% url 'accounts:staff_list' %}" class="text-xs text-ledger hover:underline">All-time totals →</a>
+  </div>
+  {% if by_staff %}
+  <table class="w-full text-left text-sm">
+    <thead class="text-ink-soft">
+      <tr>
+        <th class="py-2 font-medium">Staff</th>
+        <th class="py-2 font-medium">Sales</th>
+        <th class="py-2 font-medium">Items</th>
+        <th class="py-2 font-medium">Total (₦)</th>
+        <th class="py-2 font-medium">Profit (₦)</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-ink/10">
+      {% for row in by_staff %}
+      <tr>
+        <td class="py-2 font-medium">{{ row.cashier__username|default:"—" }}</td>
+        <td class="figure py-2">{{ row.sale_count|intcomma }}</td>
+        <td class="figure py-2">{{ row.items_sold|default:0|intcomma }}</td>
+        <td class="figure py-2 font-semibold">{{ row.amount|default:0|floatformat:2|intcomma }}</td>
+        <td class="figure py-2 text-naira-dark">{{ row.profit|default:0|floatformat:2|intcomma }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-sm text-ink-soft">No sales yet today.</p>
+  {% endif %}
+</div>
+{% endblock %}

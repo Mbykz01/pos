@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Remove {{ product.name }}{% endblock %}
+{% block page_title %}Remove {{ product.name }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md">
+  <div class="card">
+    <p class="text-sm text-ink">Remove <strong>{{ product.name }}</strong> from the active catalogue?</p>
+    <p class="mt-2 text-sm text-ink-soft">Its sales history is kept for your records — it just won't show up on the till or product list anymore.</p>
+    <form method="post" class="mt-5 flex gap-3">
+      {% csrf_token %}
+      <button type="submit" class="btn-danger">Yes, remove it</button>
+      <a href="{% url 'inventory:product_detail' product.pk %}" class="btn-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

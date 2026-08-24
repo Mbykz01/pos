@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Add staff{% endblock %}
+{% block page_title %}Add a staff login{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md">
+  <div class="card">
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      {% for field in form %}
+      <div>
+        <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="mt-1 text-xs text-ink-soft">{{ field.help_text }}</p>{% endif %}
+        {% for error in field.errors %}<p class="mt-1 text-xs font-medium text-alert">{{ error }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+      <p class="text-xs text-ink-soft">
+        This login can sell at the till and look up receipts. It can't see cost
+        prices, profit, or anything else in the back office.
+      </p>
+      <div class="flex gap-3 pt-2">
+        <button type="submit" class="btn-primary">Create login</button>
+        <a href="{% url 'accounts:staff_list' %}" class="btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Products{% endblock %}
+{% block page_title %}Products &amp; stock{% endblock %}
+{% block content %}
+
+<div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <form method="get" class="flex flex-1 flex-wrap gap-2">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search products…" class="field-input max-w-xs">
+    <select name="category" class="field-input max-w-[10rem]" onchange="this.form.submit()">
+      <option value="">All categories</option>
+      {% for c in categories %}
+      <option value="{{ c.pk }}" {% if selected_category == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <label class="flex items-center gap-2 rounded-lg border border-ink/20 bg-paper-card px-3 text-sm">
+      <input type="checkbox" name="low_stock" value="1" {% if low_stock_only %}checked{% endif %} onchange="this.form.submit()">
+      Low stock only
+    </label>
+    <button type="submit" class="btn-secondary">Filter</button>
+  </form>
+  <div class="flex gap-2">
+    <a href="{% url 'inventory:category_add' %}" class="btn-secondary">+ Category</a>
+    <a href="{% url 'inventory:product_add' %}" class="btn-primary">+ Add product</a>
+  </div>
+</div>
+
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+  {% for p in products %}
+  <a href="{% url 'inventory:product_detail' p.pk %}" class="card flex flex-col gap-3 hover:border-ledger/40 hover:shadow-lg transition">
+    <div class="aspect-square w-full overflow-hidden rounded-xl bg-ledger/5">
+      {% if p.image %}
+        <img src="{{ p.image.url }}" alt="{{ p.name }}" class="h-full w-full object-cover">
+      {% else %}
+        <div class="flex h-full items-center justify-center text-3xl text-ledger/30">📦</div>
+      {% endif %}
+    </div>
+    <div>
+      <p class="font-medium text-ink leading-snug">{{ p.name }}</p>
+      {% if p.category %}<p class="text-xs text-ink-soft">{{ p.category.name }}</p>{% endif %}
+    </div>
+    <div class="mt-auto">
+      <p class="figure text-lg font-semibold text-ledger">₦{{ p.selling_price|floatformat:2|intcomma }}</p>
+      <p class="figure text-xs {% if p.is_low_stock %}text-alert font-semibold{% else %}text-ink-soft{% endif %}">
+        {{ p.quantity_remaining|intcomma }} left
+      </p>
+    </div>
+  </a>
+  {% empty %}
+  <div class="card col-span-full text-center text-ink-soft">
+    No products yet. <a href="{% url 'inventory:product_add' %}" class="text-ledger hover:underline">Add your first product</a> to get going.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

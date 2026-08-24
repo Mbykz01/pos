@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Store settings{% endblock %}
+{% block page_title %}Store settings{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-lg">
+  <p class="mb-4 text-sm text-ink-soft">These details print at the top of every receipt.</p>
+  <div class="card">
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+      {% csrf_token %}
+      {% for field in form.visible_fields %}
+        {% if field.name != 'logo' %}
+        <div>
+          <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endif %}
+      {% endfor %}
+      <div>
+        <label class="field-label" for="{{ form.logo.id_for_label }}">Logo (optional)</label>
+        {% if profile.logo %}<img src="{{ profile.logo.url }}" class="mb-2 h-16 w-16 rounded object-cover">{% endif %}
+        {{ form.logo }}
+      </div>
+      <button type="submit" class="btn-primary">Save store details</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

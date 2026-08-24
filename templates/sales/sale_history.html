@@ -1,0 +1,41 @@
+{% extends base_template %}
+{% load humanize %}
+{% block title %}Sales history{% endblock %}
+{% block page_title %}Sales history{% endblock %}
+{% block content %}
+
+<div class="card overflow-x-auto p-0">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-ledger/5 text-ink-soft">
+      <tr>
+        <th class="px-5 py-3 font-medium">Receipt</th>
+        <th class="px-5 py-3 font-medium">Date</th>
+        <th class="px-5 py-3 font-medium">Served by</th>
+        <th class="px-5 py-3 font-medium">Customer</th>
+        <th class="px-5 py-3 font-medium">Items sold</th>
+        <th class="px-5 py-3 font-medium">Total (₦)</th>
+        {% if can_see_profit %}<th class="px-5 py-3 font-medium">Profit (₦)</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-ink/10">
+      {% for sale in sales %}
+      <tr>
+        <td class="px-5 py-3">
+          <a href="{% url 'sales:receipt' sale.pk %}" class="font-medium text-ledger hover:underline">{{ sale.receipt_no }}</a>
+        </td>
+        <td class="px-5 py-3 text-ink-soft">{{ sale.created_at|date:"d M Y, H:i" }}</td>
+        <td class="px-5 py-3">{{ sale.cashier.username|default:"—" }}</td>
+        <td class="px-5 py-3">{{ sale.customer_name|default:"Walk-in" }}</td>
+        <td class="px-5 py-3">
+          {% for item in sale.items.all %}<span class="whitespace-nowrap">{{ item.product.name }} <span class="figure text-ink-soft">×{{ item.quantity }}</span></span>{% if not forloop.last %}, {% endif %}{% endfor %}
+        </td>
+        <td class="figure px-5 py-3 font-semibold">{{ sale.total_amount|floatformat:2|intcomma }}</td>
+        {% if can_see_profit %}<td class="figure px-5 py-3 text-naira-dark">{{ sale.total_profit|floatformat:2|intcomma }}</td>{% endif %}
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="px-5 py-6 text-center text-ink-soft">No sales yet. Open the till to record your first one.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

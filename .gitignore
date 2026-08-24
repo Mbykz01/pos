@@ -1,0 +1,17 @@
+venv/
+__pycache__/
+*.pyc
+
+node_modules/
+
+build/
+dist/
+*.spec.bak
+
+# Per-install data — never ship one shop's data inside another's copy
+db.sqlite3
+media/
+
+# OS/editor noise
+.DS_Store
+.vscode/

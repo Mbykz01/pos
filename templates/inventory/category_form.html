@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Add category{% endblock %}
+{% block page_title %}Add a category{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md">
+  <div class="card">
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      {% for field in form %}
+      <div>
+        <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<p class="mt-1 text-xs font-medium text-alert">{{ error }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+      <div class="flex gap-3 pt-2">
+        <button type="submit" class="btn-primary">Save category</button>
+        <a href="{% url 'inventory:product_add' %}" class="btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

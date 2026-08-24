@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block guest_content %}
+<div class="flex min-h-screen items-center justify-center bg-ledger-dark px-4 py-10">
+  <div class="w-full max-w-sm">
+    <div class="mb-8 flex flex-col items-center gap-3 text-center text-paper">
+      <div class="grid h-14 w-14 place-items-center rounded-2xl bg-naira font-display text-2xl font-bold text-ledger-dark">₦</div>
+      <div>
+        <h1 class="font-display text-2xl font-semibold">Welcome to StorePOS</h1>
+        <p class="mt-1 text-sm text-paper/70">Let's create your admin login. This is the only account with full access — you can add staff logins later.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      {% if messages %}
+      <div class="mb-4 space-y-2">
+        {% for message in messages %}
+        <div class="rounded-lg bg-alert/10 px-4 py-3 text-sm font-medium text-alert">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+          <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="mt-1 text-xs text-ink-soft">{{ field.help_text }}</p>{% endif %}
+          {% for error in field.errors %}<p class="mt-1 text-xs font-medium text-alert">{{ error }}</p>{% endfor %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn-primary w-full">Create my admin account</button>
+      </form>
+    </div>
+
+    <p class="mt-6 text-center text-xs text-paper/50">
+      You can set your store name, address and logo afterwards from Store Settings.
+    </p>
+  </div>
+</div>
+{% endblock %}

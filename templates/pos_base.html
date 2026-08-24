@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Till{% endblock %} · {{ store_profile.store_name|default:"StorePOS" }}</title>
+  <link rel="stylesheet" href="{% static 'css/output.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-paper text-ink antialiased">
+  <div class="flex min-h-screen flex-col">
+
+    <header class="flex flex-wrap items-center justify-between gap-3 bg-ledger-dark px-4 py-3 text-paper sm:px-6">
+      <div class="flex items-center gap-3">
+        {% if store_profile.logo %}
+          <img src="{{ store_profile.logo.url }}" class="h-9 w-9 rounded-lg object-cover">
+        {% else %}
+          <div class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-naira font-display text-base font-bold text-ledger-dark">₦</div>
+        {% endif %}
+        <div>
+          <p class="font-display text-base font-semibold leading-tight">{{ store_profile.store_name|default:"StorePOS" }}</p>
+          <p class="text-xs text-paper/60">{{ user.get_username }}{% if user.is_superuser %} · Admin{% endif %}</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="hidden text-sm tabular-nums text-paper/70 sm:inline" id="pos-clock"></span>
+        <a href="{% url 'sales:sale_history' %}"
+           class="rounded-lg border border-paper/25 px-3 py-2 text-sm font-medium text-paper hover:bg-paper/10">
+          🧾 Receipts
+        </a>
+        {% if user.is_superuser %}
+        <a href="{% url 'dashboard:home' %}"
+           class="rounded-lg border border-paper/25 px-3 py-2 text-sm font-medium text-paper hover:bg-paper/10">
+          🏠 Back office
+        </a>
+        {% endif %}
+        <form action="{% url 'accounts:logout' %}" method="post">
+          {% csrf_token %}
+          <button type="submit" class="rounded-lg bg-naira px-3 py-2 text-sm font-semibold text-ledger-dark hover:bg-naira-light">
+            Lock till
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-5 sm:px-6">
+      {% if messages %}
+      <div class="mb-4 space-y-2">
+        {% for message in messages %}
+        <div class="rounded-lg px-4 py-3 text-sm font-medium
+          {% if message.tags == 'error' %}bg-alert/10 text-alert{% else %}bg-ledger/10 text-ledger-dark{% endif %}">
+          {{ message }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script>
+    function tickPosClock() {
+      const el = document.getElementById('pos-clock');
+      if (!el) return;
+      el.textContent = new Date().toLocaleString('en-GB', {
+        weekday: 'short', day: '2-digit', month: 'short',
+        hour: '2-digit', minute: '2-digit',
+      });
+    }
+    tickPosClock();
+    setInterval(tickPosClock, 15000);
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

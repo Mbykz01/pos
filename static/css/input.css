@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: theme('fontFamily.sans');
+  }
+}
+
+@layer components {
+  /* The "signature" visual: a receipt strip with a torn paper edge,
+     used both on screen (sale history) and when printing the actual receipt. */
+  .torn-edge-bottom {
+    position: relative;
+    padding-bottom: 1.25rem;
+  }
+  .torn-edge-bottom::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 14px;
+    background-image: linear-gradient(135deg, transparent 50%, #FAF6EC 50%),
+      linear-gradient(45deg, #FAF6EC 50%, transparent 50%);
+    background-size: 14px 14px;
+    background-position: bottom left;
+    background-repeat: repeat-x;
+  }
+
+  .figure {
+    font-family: theme('fontFamily.mono');
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-ledger px-4 py-2.5
+      text-sm font-semibold text-paper shadow-card transition hover:bg-ledger-light
+      focus:outline-none focus:ring-2 focus:ring-naira focus:ring-offset-2 focus:ring-offset-paper
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-ink/20 bg-paper-card
+      px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-ledger hover:text-ledger
+      focus:outline-none focus:ring-2 focus:ring-naira focus:ring-offset-2 focus:ring-offset-paper;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-alert px-4 py-2.5
+      text-sm font-semibold text-paper transition hover:opacity-90;
+  }
+  .field-input {
+    @apply w-full rounded-lg border border-ink/20 bg-paper-card px-3 py-2.5 text-ink
+      placeholder:text-ink-soft/60 focus:border-ledger focus:outline-none focus:ring-2 focus:ring-ledger/20;
+  }
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-ink-soft;
+  }
+  .card {
+    @apply rounded-2xl border border-ink/10 bg-paper-card p-5 shadow-card;
+  }
+  .stat-card {
+    @apply card flex flex-col gap-1;
+  }
+
+  .nav-link {
+    @apply flex items-center gap-3 rounded-lg px-3 py-2.5 text-paper/80 transition hover:bg-paper/10 hover:text-paper;
+  }
+  .nav-link-active {
+    @apply bg-naira/20 font-semibold text-naira-light;
+  }
+}
